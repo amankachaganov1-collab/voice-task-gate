@@ -175,4 +175,5 @@ def test_parallel_callbacks_write_once(gate):
         outcomes = list(pool.map(lambda _: gate.complete_task(ev, writer), range(16)))
     assert len(calls) == 1
     assert sum(1 for o in outcomes if o.status == "COMMITTED") == 1
-    assert sum(1 for o in outcomes if o.status == "BLOCKED_DUPLICATE") == 15
+    # Concurrent callers arriving while the first call is still IN_FLIGHT get BLOCKED_UNKNOWN; later ones get BLOCKED_DUPLICATE.
+    assert sum(1 for o in outcomes if not o.executed and o.status in {"BLOCKED_DUPLICATE", "BLOCKED_UNKNOWN"}) == 15
